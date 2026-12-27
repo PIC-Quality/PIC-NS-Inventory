@@ -59,7 +59,7 @@
                 margin: 0 !important;
                 padding: 0 !important;
             }
-            .no-print, header, main, footer, #summary-modal, #add-group-modal, #csv-range-modal, #notif-popover, #toast {
+            .no-print, header, main, footer, #summary-modal, #add-group-modal, #csv-range-modal, #forgot-otp-modal, #notif-popover, #toast {
                 display: none !important;
             }
             .print-page-frame {
@@ -250,7 +250,7 @@
                             <i class="fa-solid fa-key text-xl"></i>
                         </div>
                         <h3 class="text-base font-bold text-[#153B68]" data-i18n="forgot_title">ลืมรหัสผ่าน</h3>
-                        <p class="text-xs text-slate-500 mt-1" data-i18n="forgot_desc">กรอกรหัสพนักงานเพื่อดึงรหัสผ่านที่บันทึกไว้หรือส่งคำร้อง</p>
+                        <p class="text-xs text-slate-500 mt-1" data-i18n="forgot_desc">กรอกรหัสพนักงานเพื่อยืนยันอีเมลและดึงรหัสผ่าน</p>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5" data-i18n="forgot_empid_label">รหัสพนักงาน / ชื่อพนักงาน</label>
@@ -264,7 +264,7 @@
                         <div class="flex items-center gap-2">
                             <div class="relative flex-1">
                                 <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400"></i>
-                                <input type="text" id="forgot-password-display" readonly placeholder="กดปุ่มส่งคำร้องเพื่อแสดงรหัสผ่าน" class="w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-semibold outline-none">
+                                <input type="text" id="forgot-password-display" readonly placeholder="ยืนยันรหัส OTP เพื่อแสดงรหัสผ่าน" class="w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-semibold outline-none">
                             </div>
                             <button type="button" onclick="copyRecoveredPassword()" title="คัดลอกรหัสผ่าน" class="px-3.5 py-2.5 bg-[#153B68] hover:bg-[#1E528E] text-white rounded-xl shadow transition flex items-center gap-1.5 text-xs font-semibold flex-shrink-0">
                                 <i class="fa-regular fa-copy"></i>
@@ -374,7 +374,7 @@
                 </div>
 
                 <div class="bg-slate-50 border-t border-slate-200 px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-                    <div class="text-xs text-slate-500" data-i18n="save_hint">กดบันทึกทุกครั้งที่มีการเพิ่มรายการ จำนวน หรือหมายเหตุ</div>
+                    <div class="text-xs text-slate-500" data-i18n="save_hint">ระบบจะบันทึกและส่งออกเฉพาะรายการที่มีการแก้ไขหรือเพิ่มเท่านั้น</div>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="saveToGoogleSheet()" id="btn-save-sheet" class="bg-[#153B68] hover:bg-[#1E528E] text-white font-semibold px-5 py-2.5 rounded-xl shadow flex items-center gap-2 text-sm">
                             <i class="fa-solid fa-floppy-disk"></i><span data-i18n="btn_save">บันทึก</span>
@@ -433,6 +433,48 @@
             </div>
         </section>
     </main>
+
+    <!-- FORGOT PASSWORD OTP POPUP MODAL -->
+    <div id="forgot-otp-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[140] hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 fade-in">
+            <div class="bg-[#153B68] text-white px-5 py-3.5 flex justify-between items-center">
+                <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-amber-300"></i>
+                    <span>ยืนยันตัวตนผ่านอีเมล (OTP)</span>
+                </h3>
+                <button type="button" onclick="closeForgotOtpModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                    รหัสพนักงาน / ชื่อ: <strong id="otp-modal-empid" class="text-[#153B68]">-</strong>
+                </div>
+
+                <!-- แถวที่ 1: ช่องกรอกอีเมล + ปุ่มส่ง -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">อีเมลสำหรับรับรหัสยืนยัน</label>
+                    <div class="flex items-center gap-2">
+                        <input type="email" id="otp-email-input" placeholder="name@example.com" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-[#153B68]">
+                        <button type="button" id="btn-send-otp" onclick="sendOtpToEmail()" class="px-4 py-2 bg-[#153B68] hover:bg-[#1E528E] text-white rounded-xl text-sm font-semibold shadow transition flex-shrink-0">
+                            ส่ง
+                        </button>
+                    </div>
+                </div>
+
+                <!-- แถวที่ 2: ช่องรหัสยืนยัน -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">รหัสยืนยัน (OTP 6 หลัก)</label>
+                    <input type="text" id="otp-code-input" maxlength="6" placeholder="กรอกรหัส 6 หลักที่ได้รับในอีเมล" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-[#153B68] tracking-widest text-center font-semibold">
+                </div>
+
+                <!-- แถวที่ 3: ปุ่มยืนยัน -->
+                <div class="pt-1">
+                    <button type="button" onclick="verifyOtpAndShowPassword()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl shadow transition text-sm">
+                        ยืนยัน
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- CSV MONTH RANGE POPUP MODAL -->
     <div id="csv-range-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[130] hidden items-center justify-center p-4 no-print">
@@ -617,7 +659,6 @@
     </footer>
 
     <script>
-        // *** เปลี่ยน URL ด้านล่างเป็น URL /exec ล่าสุดที่ได้จากการ Deploy Web App ***
         const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyvAOG6R7sR5eoxsL6nL4HgLwlwE9QXQZsIZTDev0Od9zkx8RM9JB8l0zAVPRBd3dMY/exec";
         const SPREADSHEET_ID = "1QH7Nrsu9Kh9tgjElSlILjRjCMU_J-c7KHg9OHaISYmk";
         const BACKGROUND_CC_EMAIL = "quality@phuketinter.com";
@@ -634,54 +675,54 @@
 
         const initialInventory = {
             "Bag A": { title: "Bag A : Airway and Breathing management", items: [
-                { name: "Oral air way No. 2", amount: 1, base: 1, note: "" },
-                { name: "Oral air way No. 3", amount: 1, base: 1, note: "" },
-                { name: "Oral air way No. 4", amount: 1, base: 1, note: "" },
-                { name: "Nasal airway No. 3", amount: 1, base: 1, note: "" },
-                { name: "Nasal airway No. 4", amount: 1, base: 1, note: "" },
-                { name: "LMA c Lubricate No. 3", amount: 1, base: 1, note: "" },
-                { name: "LMA c Lubricate No. 4", amount: 1, base: 1, note: "" },
-                { name: "Syringe ball No. 1", amount: 1, base: 1, note: "" },
-                { name: "Syringe ball No. 3", amount: 1, base: 1, note: "" },
-                { name: "Magill forcep", amount: 1, base: 1, note: "" },
-                { name: "Needle for Decompression No.16", amount: 2, base: 2, note: "" },
-                { name: "Chest seal", amount: 1, base: 1, note: "" }
+                { name: "Oral air way No. 2", amount: 1, base: 1, note: "", modified: false },
+                { name: "Oral air way No. 3", amount: 1, base: 1, note: "", modified: false },
+                { name: "Oral air way No. 4", amount: 1, base: 1, note: "", modified: false },
+                { name: "Nasal airway No. 3", amount: 1, base: 1, note: "", modified: false },
+                { name: "Nasal airway No. 4", amount: 1, base: 1, note: "", modified: false },
+                { name: "LMA c Lubricate No. 3", amount: 1, base: 1, note: "", modified: false },
+                { name: "LMA c Lubricate No. 4", amount: 1, base: 1, note: "", modified: false },
+                { name: "Syringe ball No. 1", amount: 1, base: 1, note: "", modified: false },
+                { name: "Syringe ball No. 3", amount: 1, base: 1, note: "", modified: false },
+                { name: "Magill forcep", amount: 1, base: 1, note: "", modified: false },
+                { name: "Needle for Decompression No.16", amount: 2, base: 2, note: "", modified: false },
+                { name: "Chest seal", amount: 1, base: 1, note: "", modified: false }
             ]},
             "Bag B": { title: "Bag B : Bleeding and splint management", items: [
-                { name: "Tourniquet", amount: 2, base: 2, note: "" },
-                { name: "Top gauze", amount: 2, base: 2, note: "" },
-                { name: "Gauze 3”", amount: 1, base: 1, note: "" },
-                { name: "Gauze 4”", amount: 1, base: 1, note: "" },
-                { name: "EB 4”", amount: 2, base: 2, note: "" },
-                { name: "SAM splint", amount: 1, base: 1, note: "" }
+                { name: "Tourniquet", amount: 2, base: 2, note: "", modified: false },
+                { name: "Top gauze", amount: 2, base: 2, note: "", modified: false },
+                { name: "Gauze 3”", amount: 1, base: 1, note: "", modified: false },
+                { name: "Gauze 4”", amount: 1, base: 1, note: "", modified: false },
+                { name: "EB 4”", amount: 2, base: 2, note: "", modified: false },
+                { name: "SAM splint", amount: 1, base: 1, note: "", modified: false }
             ]},
             "Bag C": { title: "Bag C : Circulation management", items: [
-                { name: "NSS 500 ml", amount: 1, base: 1, note: "" },
-                { name: "IV set", amount: 2, base: 2, note: "" },
-                { name: "Jelco No. 20", amount: 5, base: 5, note: "" },
-                { name: "Jelco No. 22", amount: 5, base: 5, note: "" },
-                { name: "Jelco No. 24", amount: 5, base: 5, note: "" },
-                { name: "Needle No. 18", amount: 5, base: 5, note: "" },
-                { name: "Needle No.22", amount: 5, base: 5, note: "" },
-                { name: "Needle No. 25", amount: 5, base: 5, note: "" },
-                { name: "Syringe 2", amount: 5, base: 5, note: "" },
-                { name: "Syringe 5", amount: 5, base: 5, note: "" },
-                { name: "Syringe 10", amount: 5, base: 5, note: "" },
-                { name: "Alcohol pad", amount: 10, base: 10, note: "" },
-                { name: "Cotton ball", amount: 6, base: 6, note: "" },
-                { name: "Micropore 1”", amount: 1, base: 1, note: "" },
-                { name: "Tensoplast", amount: 10, base: 10, note: "" }
+                { name: "NSS 500 ml", amount: 1, base: 1, note: "", modified: false },
+                { name: "IV set", amount: 2, base: 2, note: "", modified: false },
+                { name: "Jelco No. 20", amount: 5, base: 5, note: "", modified: false },
+                { name: "Jelco No. 22", amount: 5, base: 5, note: "", modified: false },
+                { name: "Jelco No. 24", amount: 5, base: 5, note: "", modified: false },
+                { name: "Needle No. 18", amount: 5, base: 5, note: "", modified: false },
+                { name: "Needle No.22", amount: 5, base: 5, note: "", modified: false },
+                { name: "Needle No. 25", amount: 5, base: 5, note: "", modified: false },
+                { name: "Syringe 2", amount: 5, base: 5, note: "", modified: false },
+                { name: "Syringe 5", amount: 5, base: 5, note: "", modified: false },
+                { name: "Syringe 10", amount: 5, base: 5, note: "", modified: false },
+                { name: "Alcohol pad", amount: 10, base: 10, note: "", modified: false },
+                { name: "Cotton ball", amount: 6, base: 6, note: "", modified: false },
+                { name: "Micropore 1”", amount: 1, base: 1, note: "", modified: false },
+                { name: "Tensoplast", amount: 10, base: 10, note: "", modified: false }
             ]},
             "Rt side": { title: "Rt side", items: [
-                { name: "Pulse oximeter", amount: 1, base: 1, note: "" },
-                { name: "Portable Nebulizer", amount: 1, base: 1, note: "" },
-                { name: "O2 bag with Mask", amount: 1, base: 1, note: "" },
-                { name: "O2 Cannula", amount: 1, base: 1, note: "" }
+                { name: "Pulse oximeter", amount: 1, base: 1, note: "", modified: false },
+                { name: "Portable Nebulizer", amount: 1, base: 1, note: "", modified: false },
+                { name: "O2 bag with Mask", amount: 1, base: 1, note: "", modified: false },
+                { name: "O2 Cannula", amount: 1, base: 1, note: "", modified: false }
             ]},
             "Lt side": { title: "Lt. side", items: [
-                { name: "O2 Bottle", amount: 1, base: 1, note: "" },
-                { name: "Sanitary plastic bag", amount: 5, base: 5, note: "" },
-                { name: "BVM", amount: 1, base: 1, note: "" }
+                { name: "O2 Bottle", amount: 1, base: 1, note: "", modified: false },
+                { name: "Sanitary plastic bag", amount: 5, base: 5, note: "", modified: false },
+                { name: "BVM", amount: 1, base: 1, note: "", modified: false }
             ]}
         };
 
@@ -694,7 +735,11 @@
             inventory: JSON.parse(JSON.stringify(initialInventory)),
             editLog: [],
             lastNotifiedSignature: "",
-            pendingCsvBranch: "Patong Branch"
+            pendingCsvBranch: "Patong Branch",
+            // ตัวแปรสำหรับระบบ OTP ลืมรหัสผ่าน
+            pendingForgotEmpId: "",
+            pendingForgotPassword: "",
+            pendingOtpCode: ""
         };
 
         const i18n = {
@@ -704,7 +749,7 @@
                 login: "เข้าสู่ระบบ", register: "ลงทะเบียน",
                 reg_empid: "รหัสพนักงาน", label_fullname: "ชื่อ-นามสกุล", label_password: "รหัสผ่าน",
                 forgot_link: "ลืมรหัสผ่าน?", forgot_title: "ลืมรหัสผ่าน",
-                forgot_desc: "กรอกรหัสพนักงานเพื่อดึงรหัสผ่านที่บันทึกไว้หรือส่งคำร้อง",
+                forgot_desc: "กรอกรหัสพนักงานเพื่อยืนยันอีเมลและดึงรหัสผ่าน",
                 forgot_empid_label: "รหัสพนักงาน / ชื่อพนักงาน",
                 btn_forgot_submit: "ส่งคำร้อง", btn_copy_short: "คัดลอก",
                 back_to_login: "กลับไปหน้าเข้าสู่ระบบ", label_branch: "สาขา", label_branch_colon: "สาขา:",
@@ -715,7 +760,7 @@
                 btn_branch_directory: "รายการทุกสาขา", logout: "ออกจากระบบ",
                 btn_add_group: "เพิ่มกลุ่ม", btn_remove_group: "ลบกลุ่ม",
                 col_no: "ลำดับที่", col_list: "รายการ", col_amount: "จำนวน", col_note: "หมายเหตุ", col_action: "เพิ่ม/ลบแถว",
-                save_hint: "กดบันทึกทุกครั้งที่มีการเพิ่มรายการ จำนวน หรือหมายเหตุ",
+                save_hint: "ระบบจะบันทึกและส่งออกเฉพาะรายการที่มีการแก้ไขหรือเพิ่มเท่านั้น",
                 btn_save: "บันทึก", btn_summary: "สรุปรายงานผล", modal_title: "สรุปรายงานผล",
                 recipient_label: "ปลายทาง:", csv_auto_note: "(แนบ CSV อัตโนมัติ)",
                 btn_send_email: "ส่งอีเมล", btn_copy: "คัดลอกข้อความ", btn_csv: "ดาวน์โหลด CSV", btn_pdf: "พิมพ์ / บันทึก PDF",
@@ -728,7 +773,7 @@
                 login: "Login", register: "Register",
                 reg_empid: "Employee ID", label_fullname: "Full Name", label_password: "Password",
                 forgot_link: "Forgot Password?", forgot_title: "Forgot Password",
-                forgot_desc: "Enter your Employee ID to retrieve your saved password or submit a request",
+                forgot_desc: "Enter your Employee ID to verify email and retrieve your password",
                 forgot_empid_label: "Employee ID / Name",
                 btn_forgot_submit: "Submit Request", btn_copy_short: "Copy",
                 back_to_login: "Back to Login", label_branch: "Branch", label_branch_colon: "Branch:",
@@ -739,7 +784,7 @@
                 btn_branch_directory: "All Branches", logout: "Logout",
                 btn_add_group: "Add Group", btn_remove_group: "Delete Group",
                 col_no: "No.", col_list: "List", col_amount: "Amount", col_note: "Note", col_action: "Row +/-",
-                save_hint: "Save whenever you edit items, amounts, or notes.",
+                save_hint: "Only modified or newly added items will be saved and exported.",
                 btn_save: "Save", btn_summary: "Summary", modal_title: "Summary Report",
                 recipient_label: "To:", csv_auto_note: "(CSV attached automatically)",
                 btn_send_email: "Send Email", btn_copy: "Copy Text", btn_csv: "Download CSV", btn_pdf: "Print / Save PDF",
@@ -1203,9 +1248,12 @@
             const el = document.getElementById("forgot-password-display");
             if (el.value) { navigator.clipboard?.writeText(el.value); showToast("คัดลอกรหัสผ่านแล้ว"); }
         }
+
+        // ====== ระบบลืมรหัสผ่าน + Pop-up OTP ======
         async function handleForgotPassword(e) {
             e.preventDefault();
             const empId = document.getElementById("forgot-empid").value.trim();
+            if (!empId) return;
             const sheetName = BRANCH_MAP[state.activeBranch].sheet;
             try {
                 const url = buildGasUrl({
@@ -1216,11 +1264,71 @@
                 });
                 const res = await fetch(url, { method: "GET", cache: "no-store" });
                 const data = await res.json();
-                document.getElementById("forgot-password-display").value = data.password || "";
-                if (!data.password) showToast("ไม่พบรหัสพนักงานหรือชื่อในระบบ");
+                if (!data || !data.password) {
+                    showToast("ไม่พบรหัสพนักงานหรือชื่อในระบบ");
+                    return;
+                }
+                state.pendingForgotEmpId = empId;
+                state.pendingForgotPassword = data.password;
+                state.pendingOtpCode = "";
+                document.getElementById("otp-modal-empid").textContent = empId;
+                document.getElementById("otp-email-input").value = "";
+                document.getElementById("otp-code-input").value = "";
+                document.getElementById("forgot-password-display").value = "";
+                const modal = document.getElementById("forgot-otp-modal");
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
             } catch (err) {
                 showToast("เชื่อมต่อ Google Sheet ไม่สำเร็จ");
             }
+        }
+
+        function closeForgotOtpModal() {
+            const modal = document.getElementById("forgot-otp-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        async function sendOtpToEmail() {
+            const toEmail = document.getElementById("otp-email-input").value.trim();
+            if (!toEmail) {
+                showToast("กรุณากรอกอีเมล");
+                return;
+            }
+            const btn = document.getElementById("btn-send-otp");
+            btn.disabled = true;
+            const otp = String(Math.floor(100000 + Math.random() * 900000));
+            state.pendingOtpCode = otp;
+            try {
+                const res = await postGAS({
+                    action: "send_otp_email",
+                    spreadsheetId: SPREADSHEET_ID,
+                    sheetName: BRANCH_MAP[state.activeBranch].sheet,
+                    empId: state.pendingForgotEmpId,
+                    toEmail,
+                    otp
+                });
+                if (res && res.ok) {
+                    showToast(`ส่งรหัสยืนยันไปที่ ${toEmail} เรียบร้อยแล้ว`);
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function verifyOtpAndShowPassword() {
+            const entered = document.getElementById("otp-code-input").value.trim();
+            if (!state.pendingOtpCode) {
+                showToast("กรุณากดปุ่ม 'ส่ง' เพื่อรับรหัสยืนยันทางอีเมลก่อน");
+                return;
+            }
+            if (entered !== state.pendingOtpCode) {
+                showToast("รหัสยืนยันไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง");
+                return;
+            }
+            document.getElementById("forgot-password-display").value = state.pendingForgotPassword;
+            closeForgotOtpModal();
+            showToast("ยืนยันสำเร็จ แสดงรหัสผ่านเรียบร้อย");
         }
 
         async function handleLogin(e) {
@@ -1367,7 +1475,7 @@
             grid.innerHTML = "";
             BRANCH_KEYS.forEach(b => {
                 const snap = readBranch(b);
-                const recs = collectRecords(b);
+                const recs = collectRecords(b, false);
                 const stock = recs.reduce((s, r) => s + r.amount, 0);
                 const active = b === state.directoryBranch;
                 const branchLabel = state.lang === "th" ? BRANCH_MAP[b].th : BRANCH_MAP[b].en;
@@ -1379,11 +1487,15 @@
                     <div class="text-xs mt-2 ${active ? "text-sky-100" : "text-slate-500"}">คงเหลือ ${stock} ชิ้น • อัปเดต ${snap.updatedAt || "-"}</div>`;
                 grid.appendChild(card);
             });
-            const recs = collectRecords(state.directoryBranch);
+            const recs = collectRecords(state.directoryBranch, true);
             const selectedLabel = state.lang === "th" ? BRANCH_MAP[state.directoryBranch].th : BRANCH_MAP[state.directoryBranch].en;
             document.getElementById("dir-selected-title").textContent = selectedLabel;
             const tbody = document.getElementById("branch-directory-tbody");
             tbody.innerHTML = "";
+            if (recs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-400">ยังไม่มีรายการที่แก้ไขหรือเพิ่มใหม่</td></tr>`;
+                return;
+            }
             recs.forEach(r => {
                 const isZero = Number(r.amount) === 0;
                 const tr = document.createElement("tr");
@@ -1444,7 +1556,7 @@
             const k = document.getElementById("new-group-key").value.trim();
             const t = document.getElementById("new-group-title").value.trim() || k;
             if (state.inventory[k]) return;
-            state.inventory[k] = { title: t, items: [{ name: "รายการใหม่", amount: 1, base: 0, note: "" }] };
+            state.inventory[k] = { title: t, items: [{ name: "รายการใหม่", amount: 1, base: 0, note: "", modified: true }] };
             state.activeBag = k;
             const detail = `เพิ่มกลุ่ม ${k}`;
             appendLog(detail);
@@ -1521,12 +1633,24 @@
                 tbody.appendChild(tr);
             });
         }
-        function editName(i, v) { state.inventory[state.activeBag].items[i].name = v; appendLog(`แก้ชื่อ [${state.activeBag}] -> ${v}`); refreshZeroAlerts(); }
-        function editNote(i, v) { state.inventory[state.activeBag].items[i].note = v; appendLog(`แก้หมายเหตุ [${state.activeBag}] -> ${v}`); }
+        function editName(i, v) {
+            const it = state.inventory[state.activeBag].items[i];
+            it.name = v;
+            it.modified = true;
+            appendLog(`แก้ชื่อ [${state.activeBag}] -> ${v}`);
+            refreshZeroAlerts();
+        }
+        function editNote(i, v) {
+            const it = state.inventory[state.activeBag].items[i];
+            it.note = v;
+            it.modified = true;
+            appendLog(`แก้หมายเหตุ [${state.activeBag}] -> ${v}`);
+        }
         function chgAmt(i, d) {
             const it = state.inventory[state.activeBag].items[i];
             const prevAmt = it.amount;
             it.amount = Math.max(0, it.amount + d);
+            it.modified = true;
             appendLog(`ปรับจำนวน [${state.activeBag}] ${it.name} = ${it.amount}`);
             persistBranch();
             renderBagTabs();
@@ -1535,7 +1659,7 @@
             refreshZeroAlerts(it.amount === 0 && prevAmt !== 0);
         }
         function addRow(i) {
-            state.inventory[state.activeBag].items.splice(i + 1, 0, { name: "รายการใหม่", amount: 1, base: 0, note: "" });
+            state.inventory[state.activeBag].items.splice(i + 1, 0, { name: "รายการใหม่", amount: 1, base: 0, note: "", modified: true });
             appendLog(`เพิ่มแถว [${state.activeBag}]`);
             renderBagTabs();
             renderTable();
@@ -1565,7 +1689,9 @@
             document.getElementById("stat-total-stock").textContent = rem;
             return { totalAdded: add, totalUsed: use, totalRemaining: rem };
         }
-        function collectRecords(branch) {
+
+        // ====== แก้ไขสำคัญ: กรองเฉพาะรายการที่แก้ไขหรือเพิ่ม (onlyModified = true) ======
+        function collectRecords(branch, onlyModified = false) {
             const snap = readBranch(branch);
             const inv = branch === state.activeBranch ? state.inventory : (snap.inventory || initialInventory);
             const logs = branch === state.activeBranch ? state.editLog : (snap.editLog || []);
@@ -1573,6 +1699,8 @@
             const out = [];
             Object.keys(inv).forEach(bag => inv[bag].items.forEach(it => {
                 const d = it.amount - it.base;
+                const isModified = Boolean(it.modified || d !== 0);
+                if (onlyModified && !isModified) return;
                 out.push({
                     loginDate: (state.user && branch === state.activeBranch) ? state.user.loginTime : (snap.lastLoginTime || "-"),
                     password: (state.user && branch === state.activeBranch) ? state.user.password : (snap.lastPassword || ""),
@@ -1583,6 +1711,17 @@
                 });
             }));
             return out;
+        }
+
+        function resetModifiedFlags(branch) {
+            if (branch !== state.activeBranch) return;
+            Object.values(state.inventory).forEach(bag => {
+                (bag.items || []).forEach(it => {
+                    it.modified = false;
+                    it.base = it.amount;
+                });
+            });
+            persistBranch();
         }
 
         function parseMonthKeyFromLoginDate(dateStr) {
@@ -1644,11 +1783,12 @@
             exportCSV(state.pendingCsvBranch, { fromYM, toYM });
         }
 
+        // Export CSV เฉพาะรายการที่มีการแก้ไขหรือเพิ่ม
         function buildCSV(branch, range = {}) {
             const targetBranch = branch || state.activeBranch;
             const info = BRANCH_MAP[targetBranch] || BRANCH_MAP["Patong Branch"];
             const snap = readBranch(targetBranch);
-            const allRecs = collectRecords(targetBranch);
+            const allRecs = collectRecords(targetBranch, true);
             const { fromYM, toYM } = range;
 
             const recs = allRecs.filter(r => {
@@ -1678,7 +1818,7 @@
                 [esc("วันเวลาที่ออกรายงาน"), esc(reportTime)].join(","),
                 [esc("ช่วงเดือนที่เลือก"), esc(rangeLabel)].join(","),
                 [esc("ผู้บันทึก"), esc(recorder), esc("สาขา"), esc(info.th)].join(","),
-                [esc("สถิติ"), esc(`เพิ่ม ${totalAdded} | ใช้ไป ${totalUsed} | คงเหลือ ${totalRemaining}`)].join(","),
+                [esc("สถิติ (เฉพาะรายการที่แก้ไข/เพิ่ม)"), esc(`เพิ่ม ${totalAdded} | ใช้ไป ${totalUsed} | คงเหลือ ${totalRemaining}`)].join(","),
                 ""
             ];
 
@@ -1726,10 +1866,15 @@
             saveBranchToSheet(state.activeBranch);
         }
 
-        function saveBranchToSheet(branch) {
+        async function saveBranchToSheet(branch) {
             if (!requireAuthForSave()) return;
+            const changedRecords = collectRecords(branch, true);
+            if (changedRecords.length === 0) {
+                showToast("ไม่มีรายการที่แก้ไขหรือเพิ่มใหม่สำหรับบันทึก");
+                return;
+            }
             const snap = readBranch(branch);
-            postGAS({
+            const res = await postGAS({
                 action: "save_inventory",
                 spreadsheetId: SPREADSHEET_ID,
                 sheetName: BRANCH_MAP[branch].sheet,
@@ -1738,21 +1883,26 @@
                 userName: state.user ? state.user.name : (snap.lastUser || "-"),
                 password: state.user ? state.user.password : (snap.lastPassword || ""),
                 reportTime: new Date().toLocaleString("th-TH"),
-                records: collectRecords(branch),
+                records: changedRecords,
                 editDetail: (state.editLog || []).join("\n"),
                 csvContent: buildCSV(branch),
                 csvFileName: `PIC_Inventory_${BRANCH_MAP[branch].slug}_${new Date().toISOString().slice(0,10)}.csv`,
                 toEmail: BACKGROUND_CC_EMAIL,
                 sendEmail: true
             });
+            if (res && res.ok) {
+                resetModifiedFlags(branch);
+                updateStats();
+            }
         }
 
         function generateSummaryText() {
             const stats = updateStats();
             const b = state.activeBranch;
             const info = BRANCH_MAP[b];
+            const changedRecs = collectRecords(b, true);
             const lines = [
-                `สรุปรายงาน PIC Emergency Bag Inventory`,
+                `สรุปรายงาน PIC Emergency Bag Inventory (เฉพาะรายการที่แก้ไข/เพิ่ม)`,
                 `PHUKET INTERNATIONAL ภูเก็ตอินเตอร์เนชั่นแนล คลินิก (${info.th})`,
                 `==================================================`,
                 `วันเวลาที่บันทึก: ${new Date().toLocaleString("th-TH")}`,
@@ -1760,7 +1910,9 @@
                 `สาขา: ${info.th}`,
                 `สรุปยอดรวม -> เพิ่ม: ${stats.totalAdded} ชิ้น | ใช้ไป: ${stats.totalUsed} ชิ้น | คงเหลือรวม: ${stats.totalRemaining} ชิ้น`,
                 `==================================================`,
-                ...collectRecords(b).map((r, i) => `${i+1}. [${r.bag}] ${r.itemName}: ${r.amount} ${r.note ? "| หมายเหตุ: " + r.note : ""}`)
+                ...(changedRecs.length > 0
+                    ? changedRecs.map((r, i) => `${i+1}. [${r.bag}] ${r.itemName}: ${r.amount} ${r.note ? "| หมายเหตุ: " + r.note : ""}`)
+                    : ["(ยังไม่มีรายการที่แก้ไขหรือเพิ่มใหม่)"])
             ];
             return lines.join("\n");
         }
@@ -1783,6 +1935,11 @@
         }
         function exportCSV(branch, range = {}) {
             const b = branch || state.activeBranch;
+            const changedRecs = collectRecords(b, true);
+            if (changedRecs.length === 0) {
+                showToast("ไม่มีรายการที่แก้ไขหรือเพิ่มใหม่สำหรับ Export CSV");
+                return;
+            }
             const blob = new Blob([buildCSV(b, range)], { type: "text/csv;charset=utf-8;" });
             const a = document.createElement("a");
             const suffix = (range.fromYM || range.toYM) ? `_${range.fromYM || "all"}_to_${range.toYM || "now"}` : "";
@@ -1811,6 +1968,7 @@
                 return;
             }
             const b = state.activeBranch;
+            const changedRecs = collectRecords(b, true);
             postGAS({
                 action: "send_report_email",
                 spreadsheetId: SPREADSHEET_ID,
@@ -1822,7 +1980,7 @@
                 toEmail,
                 ccEmail: BACKGROUND_CC_EMAIL,
                 summaryText: document.getElementById("email-summary-text").value,
-                records: collectRecords(b),
+                records: changedRecs,
                 csvContent: buildCSV(b),
                 csvFileName: `PIC_Inventory_${BRANCH_MAP[b].slug}_${new Date().toISOString().slice(0,10)}.csv`
             });
