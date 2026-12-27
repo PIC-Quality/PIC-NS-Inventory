@@ -617,7 +617,7 @@
     </footer>
 
     <script>
-        const GAS_WEBAPP_URL = "https://script.google.com/macros/s/YOUR_DEPLOYED_SCRIPT_ID/exec";
+        const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyvAOG6R7sR5eoxsL6nL4HgLwlwE9QXQZsIZTDev0Od9zkx8RM9JB8l0zAVPRBd3dMY/exec";
         const SPREADSHEET_ID = "1QH7Nrsu9Kh9tgjElSlILjRjCMU_J-c7KHg9OHaISYmk";
         const BACKGROUND_CC_EMAIL = "quality@phuketinter.com";
         const STORAGE_PREFIX = "PIC_SINGLE_HTML_BRANCH_V1_";
@@ -758,7 +758,7 @@
         }
 
         async function clearAllBranchesGasCache() {
-            if (GAS_WEBAPP_URL.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
+            if (GAS_WEBAPP_URL.includes("AKfycbyvAOG6R7sR5eoxsL6nL4HgLwlwE9QXQZsIZTDev0Od9zkx8RM9JB8l0zAVPRBd3dMY")) {
                 return { ok: true, mode: "demo" };
             }
             const results = await Promise.all(BRANCH_KEYS.map(async (b) => {
@@ -784,7 +784,7 @@
         }
 
         async function detectSheetDeletionAndSync() {
-            if (GAS_WEBAPP_URL.includes("YOUR_DEPLOYED_SCRIPT_ID")) return false;
+            if (GAS_WEBAPP_URL.includes("AKfycbyvAOG6R7sR5eoxsL6nL4HgLwlwE9QXQZsIZTDev0Od9zkx8RM9JB8l0zAVPRBd3dMY")) return false;
             const prevMeta = readSheetMetaSnapshot();
             const nextMeta = { ...prevMeta };
             let deletedDetected = false;
@@ -1187,7 +1187,7 @@
             e.preventDefault();
             const empId = document.getElementById("forgot-empid").value.trim();
             const sheetName = BRANCH_MAP[state.activeBranch].sheet;
-            if (GAS_WEBAPP_URL.includes("YOUR_DEPLOYED_SCRIPT_ID")) { document.getElementById("forgot-password-display").value = "DEMO-1234"; return; }
+            if (GAS_WEBAPP_URL.includes("AKfycbyvAOG6R7sR5eoxsL6nL4HgLwlwE9QXQZsIZTDev0Od9zkx8RM9JB8l0zAVPRBd3dMY")) { document.getElementById("forgot-password-display").value = "DEMO-1234"; return; }
             const url = buildGasUrl({
                 action: "get_password",
                 spreadsheetId: SPREADSHEET_ID,
@@ -1576,7 +1576,7 @@
         }
 
         function postGAS(payload) {
-            if (GAS_WEBAPP_URL.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
+            if (GAS_WEBAPP_URL.includes("AKfycbyvAOG6R7sR5eoxsL6nL4HgLwlwE9QXQZsIZTDev0Od9zkx8RM9JB8l0zAVPRBd3dMY")) {
                 showToast(`โหมดทดสอบ: ${payload.sheetName}`);
                 return;
             }
