@@ -184,7 +184,7 @@
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5" data-i18n="reg_empid">รหัสพนักงาน</label>
                         <div class="relative">
                             <i class="fa-regular fa-id-card absolute left-3.5 top-3 text-slate-400"></i>
-                            <input type="text" id="login-empid" placeholder="PIC-XXXX" class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-[#153B68] focus:border-[#153B68]">
+                            <input type="text" id="login-empid" required placeholder="PIC-XXXX" class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-[#153B68] focus:border-[#153B68]">
                         </div>
                     </div>
                     <div>
@@ -219,7 +219,7 @@
                             </select>
                         </div>
                     </div>
-                    <button type="submit" class="w-full bg-[#153B68] hover:bg-[#1E528E] text-white font-semibold py-3 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+                    <button type="submit" id="btn-login-submit" class="w-full bg-[#153B68] hover:bg-[#1E528E] text-white font-semibold py-3 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
                         <span data-i18n="btn_login">เข้าสู่ระบบ</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
@@ -238,7 +238,7 @@
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5" data-i18n="reg_password">รหัสผ่าน</label>
                         <input type="password" id="reg-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl outline-none focus:border-[#153B68]">
                     </div>
-                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl shadow flex items-center justify-center gap-2 transition">
+                    <button type="submit" id="btn-register-submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl shadow flex items-center justify-center gap-2 transition">
                         <i class="fa-solid fa-user-check"></i><span data-i18n="btn_register">ลงทะเบียนและเข้าใช้งาน</span>
                     </button>
                 </form>
@@ -617,6 +617,7 @@
     </footer>
 
     <script>
+        // *** เปลี่ยน URL ด้านล่างเป็น URL /exec ล่าสุดที่ได้จากการ Deploy Web App ***
         const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyvAOG6R7sR5eoxsL6nL4HgLwlwE9QXQZsIZTDev0Od9zkx8RM9JB8l0zAVPRBd3dMY/exec";
         const SPREADSHEET_ID = "1QH7Nrsu9Kh9tgjElSlILjRjCMU_J-c7KHg9OHaISYmk";
         const BACKGROUND_CC_EMAIL = "quality@phuketinter.com";
@@ -757,10 +758,30 @@
             return url.toString();
         }
 
-        async function clearAllBranchesGasCache() {
-            if (GAS_WEBAPP_URL.includes("AKfycbyvAOG6R7sR5eoxsL6nL4HgLwlwE9QXQZsIZTDev0Od9zkx8RM9JB8l0zAVPRBd3dMY")) {
-                return { ok: true, mode: "demo" };
+        function requireAuthForSave() {
+            if (!state.user || !state.user.empId || !state.user.name) {
+                showToast("กรุณาเข้าสู่ระบบก่อนบันทึกหรือแก้ไขข้อมูล");
+                redirectBranchToLogin(state.activeBranch);
+                return false;
             }
+            return true;
+        }
+
+        async function fetchRegisteredUsers() {
+            const url = buildGasUrl({
+                action: "get_users",
+                spreadsheetId: SPREADSHEET_ID,
+                sheetName: (BRANCH_MAP[state.activeBranch] || BRANCH_MAP["Patong Branch"]).sheet
+            });
+            const res = await fetch(url, { method: "GET", cache: "no-store" });
+            const data = await res.json();
+            if (!data || !data.ok) {
+                throw new Error((data && data.error) || "ไม่สามารถดึงข้อมูลผู้ใช้งานจาก Google Sheet ได้");
+            }
+            return Array.isArray(data.users) ? data.users : [];
+        }
+
+        async function clearAllBranchesGasCache() {
             const results = await Promise.all(BRANCH_KEYS.map(async (b) => {
                 const sheetName = (BRANCH_MAP[b] || BRANCH_MAP["Patong Branch"]).sheet;
                 const url = buildGasUrl({
@@ -784,7 +805,6 @@
         }
 
         async function detectSheetDeletionAndSync() {
-            if (GAS_WEBAPP_URL.includes("AKfycbyvAOG6R7sR5eoxsL6nL4HgLwlwE9QXQZsIZTDev0Od9zkx8RM9JB8l0zAVPRBd3dMY")) return false;
             const prevMeta = readSheetMetaSnapshot();
             const nextMeta = { ...prevMeta };
             let deletedDetected = false;
@@ -1163,7 +1183,7 @@
             const t = document.getElementById("toast");
             document.getElementById("toast-msg").textContent = msg;
             t.classList.remove("translate-y-20", "opacity-0");
-            setTimeout(() => t.classList.add("translate-y-20", "opacity-0"), 3000);
+            setTimeout(() => t.classList.add("translate-y-20", "opacity-0"), 3500);
         }
         function switchAuthTab(tab) {
             document.getElementById("auth-tabs").classList.remove("hidden");
@@ -1187,65 +1207,126 @@
             e.preventDefault();
             const empId = document.getElementById("forgot-empid").value.trim();
             const sheetName = BRANCH_MAP[state.activeBranch].sheet;
-            if (GAS_WEBAPP_URL.includes("AKfycbyvAOG6R7sR5eoxsL6nL4HgLwlwE9QXQZsIZTDev0Od9zkx8RM9JB8l0zAVPRBd3dMY")) { document.getElementById("forgot-password-display").value = "DEMO-1234"; return; }
-            const url = buildGasUrl({
-                action: "get_password",
-                spreadsheetId: SPREADSHEET_ID,
-                sheetName,
-                empId
-            });
-            const res = await fetch(url, { method: "GET", cache: "no-store" });
-            const data = await res.json();
-            document.getElementById("forgot-password-display").value = data.password || "";
+            try {
+                const url = buildGasUrl({
+                    action: "get_password",
+                    spreadsheetId: SPREADSHEET_ID,
+                    sheetName,
+                    empId
+                });
+                const res = await fetch(url, { method: "GET", cache: "no-store" });
+                const data = await res.json();
+                document.getElementById("forgot-password-display").value = data.password || "";
+                if (!data.password) showToast("ไม่พบรหัสพนักงานหรือชื่อในระบบ");
+            } catch (err) {
+                showToast("เชื่อมต่อ Google Sheet ไม่สำเร็จ");
+            }
         }
-        function handleLogin(e) {
+
+        async function handleLogin(e) {
             e.preventDefault();
+            const btn = document.getElementById("btn-login-submit");
             const b = document.getElementById("login-branch").value;
-            state.user = {
-                empId: document.getElementById("login-empid").value.trim(),
-                name: document.getElementById("login-name").value.trim(),
-                password: document.getElementById("login-password").value,
-                branch: b,
-                loginTime: new Date().toLocaleString("th-TH")
-            };
-            loadBranch(b);
-            appendLog(`ล็อกอินโดย ${state.user.name}`);
-            postGAS({
-                action: "login_audit",
-                spreadsheetId: SPREADSHEET_ID,
-                sheetName: BRANCH_MAP[b].sheet,
-                branch: b,
-                empId: state.user.empId,
-                fullName: state.user.name,
-                password: state.user.password,
-                loginDate: state.user.loginTime
-            });
-            enterApp();
+            const empId = document.getElementById("login-empid").value.trim();
+            const fullName = document.getElementById("login-name").value.trim();
+            const password = document.getElementById("login-password").value;
+
+            if (!empId || !fullName || !password) {
+                showToast("กรุณากรอกรหัสพนักงาน ชื่อ-นามสกุล และรหัสผ่านให้ครบ");
+                return;
+            }
+
+            btn.disabled = true;
+            try {
+                const users = await fetchRegisteredUsers();
+                const matched = users.find(u =>
+                    u.empId.toLowerCase() === empId.toLowerCase() &&
+                    u.fullName.toLowerCase() === fullName.toLowerCase()
+                );
+                if (!matched) {
+                    showToast("ไม่พบข้อมูลผู้ใช้งาน กรุณาลงทะเบียนก่อนเข้าสู่ระบบ");
+                    return;
+                }
+                if (matched.password !== password) {
+                    showToast("รหัสผ่านไม่ถูกต้อง");
+                    return;
+                }
+
+                const loginTime = new Date().toLocaleString("th-TH");
+                const res = await postGAS({
+                    action: "login_audit",
+                    spreadsheetId: SPREADSHEET_ID,
+                    sheetName: BRANCH_MAP[b].sheet,
+                    branch: b,
+                    empId,
+                    fullName,
+                    password,
+                    loginDate: loginTime
+                });
+                if (!res || !res.ok) return;
+
+                state.user = { empId, name: fullName, password, branch: b, loginTime };
+                loadBranch(b);
+                appendLog(`ล็อกอินโดย ${state.user.name}`);
+                enterApp();
+            } catch (err) {
+                showToast(err.message || "เชื่อมต่อ Google Sheet ไม่สำเร็จ");
+            } finally {
+                btn.disabled = false;
+            }
         }
-        function handleRegister(e) {
+
+        async function handleRegister(e) {
             e.preventDefault();
+            const btn = document.getElementById("btn-register-submit");
             const b = document.getElementById("login-branch").value;
-            state.user = {
-                empId: document.getElementById("reg-id").value.trim(),
-                name: document.getElementById("reg-name").value.trim(),
-                password: document.getElementById("reg-password").value,
-                branch: b,
-                loginTime: new Date().toLocaleString("th-TH")
-            };
-            loadBranch(b);
-            appendLog(`ลงทะเบียนโดย ${state.user.name}`);
-            postGAS({
-                action: "register_hr",
-                spreadsheetId: SPREADSHEET_ID,
-                sheetName: BRANCH_MAP[b].sheet,
-                branch: b,
-                empId: state.user.empId,
-                fullName: state.user.name,
-                password: state.user.password,
-                loginDate: state.user.loginTime
-            });
-            enterApp();
+            const empId = document.getElementById("reg-id").value.trim();
+            const fullName = document.getElementById("reg-name").value.trim();
+            const password = document.getElementById("reg-password").value;
+
+            if (!empId || !fullName || !password) {
+                showToast("กรุณากรอกข้อมูลให้ครบถ้วน");
+                return;
+            }
+
+            btn.disabled = true;
+            try {
+                const users = await fetchRegisteredUsers();
+                const dupId = users.find(u => u.empId.toLowerCase() === empId.toLowerCase());
+                if (dupId) {
+                    showToast("รหัสพนักงานนี้ถูกใช้งานแล้ว ไม่สามารถลงทะเบียนซ้ำได้");
+                    return;
+                }
+                const dupName = users.find(u => u.fullName.toLowerCase() === fullName.toLowerCase());
+                if (dupName) {
+                    showToast("ชื่อ-นามสกุลนี้ถูกใช้งานแล้ว ไม่สามารถลงทะเบียนซ้ำได้");
+                    return;
+                }
+
+                const loginTime = new Date().toLocaleString("th-TH");
+                const res = await postGAS({
+                    action: "register_hr",
+                    spreadsheetId: SPREADSHEET_ID,
+                    sheetName: BRANCH_MAP[b].sheet,
+                    branch: b,
+                    empId,
+                    fullName,
+                    password,
+                    loginDate: loginTime
+                });
+                if (!res || !res.ok) return;
+
+                state.user = { empId, name: fullName, password, branch: b, loginTime };
+                loadBranch(b);
+                appendLog(`ลงทะเบียนโดย ${state.user.name}`);
+                enterApp();
+            } catch (err) {
+                showToast(err.message || "เชื่อมต่อ Google Sheet ไม่สำเร็จ");
+            } finally {
+                btn.disabled = false;
+            }
         }
+
         function enterApp() {
             document.getElementById("auth-view").classList.add("hidden");
             document.getElementById("branch-directory-view").classList.add("hidden");
@@ -1325,17 +1406,31 @@
             });
         }
         function editCurrentBagTitle() {
+            if (!requireAuthForSave()) return;
             const bag = state.inventory[state.activeBag];
             const nextTitle = prompt("แก้ไขหัวข้อกลุ่ม:", bag.title);
             if (nextTitle !== null && nextTitle.trim() !== "") {
                 const oldTitle = bag.title;
                 bag.title = nextTitle.trim();
-                appendLog(`แก้หัวข้อกลุ่ม [${state.activeBag}] "${oldTitle}" -> "${bag.title}"`);
+                const detail = `แก้หัวข้อกลุ่ม [${state.activeBag}] "${oldTitle}" -> "${bag.title}"`;
+                appendLog(detail);
+                postGAS({
+                    action: "update_group_meta",
+                    spreadsheetId: SPREADSHEET_ID,
+                    sheetName: BRANCH_MAP[state.activeBranch].sheet,
+                    branch: state.activeBranch,
+                    empId: state.user.empId,
+                    userName: state.user.name,
+                    password: state.user.password,
+                    groupChange: { type: "RENAME_GROUP", group: state.activeBag, title: bag.title },
+                    editDetail: detail
+                });
                 renderTable();
                 showToast("แก้ไขหัวข้อกลุ่มเรียบร้อย");
             }
         }
         function openAddGroupModal() {
+            if (!requireAuthForSave()) return;
             document.getElementById("add-group-modal").classList.remove("hidden");
             document.getElementById("add-group-modal").classList.add("flex");
         }
@@ -1345,12 +1440,25 @@
         }
         function handleAddGroup(e) {
             e.preventDefault();
+            if (!requireAuthForSave()) return;
             const k = document.getElementById("new-group-key").value.trim();
             const t = document.getElementById("new-group-title").value.trim() || k;
             if (state.inventory[k]) return;
             state.inventory[k] = { title: t, items: [{ name: "รายการใหม่", amount: 1, base: 0, note: "" }] };
             state.activeBag = k;
-            appendLog(`เพิ่มกลุ่ม ${k}`);
+            const detail = `เพิ่มกลุ่ม ${k}`;
+            appendLog(detail);
+            postGAS({
+                action: "update_group_meta",
+                spreadsheetId: SPREADSHEET_ID,
+                sheetName: BRANCH_MAP[state.activeBranch].sheet,
+                branch: state.activeBranch,
+                empId: state.user.empId,
+                userName: state.user.name,
+                password: state.user.password,
+                groupChange: { type: "ADD_GROUP", group: k, title: t },
+                editDetail: detail
+            });
             closeAddGroupModal();
             renderBagTabs();
             renderTable();
@@ -1358,12 +1466,25 @@
             refreshZeroAlerts();
         }
         function removeCurrentGroup() {
+            if (!requireAuthForSave()) return;
             const keys = Object.keys(state.inventory);
             if (keys.length <= 1) return;
             const k = state.activeBag;
             delete state.inventory[k];
             state.activeBag = Object.keys(state.inventory)[0];
-            appendLog(`ลบกลุ่ม ${k}`);
+            const detail = `ลบกลุ่ม ${k}`;
+            appendLog(detail);
+            postGAS({
+                action: "update_group_meta",
+                spreadsheetId: SPREADSHEET_ID,
+                sheetName: BRANCH_MAP[state.activeBranch].sheet,
+                branch: state.activeBranch,
+                empId: state.user.empId,
+                userName: state.user.name,
+                password: state.user.password,
+                groupChange: { type: "REMOVE_GROUP", group: k },
+                editDetail: detail
+            });
             renderBagTabs();
             renderTable();
             updateStats();
@@ -1454,6 +1575,7 @@
                 const d = it.amount - it.base;
                 out.push({
                     loginDate: (state.user && branch === state.activeBranch) ? state.user.loginTime : (snap.lastLoginTime || "-"),
+                    password: (state.user && branch === state.activeBranch) ? state.user.password : (snap.lastPassword || ""),
                     empId: (state.user && branch === state.activeBranch) ? state.user.empId : (snap.lastEmpId || ""),
                     fullName: (state.user && branch === state.activeBranch) ? state.user.name : (snap.lastUser || "-"),
                     branch, bag, itemName: it.name, amount: it.amount, note: it.note,
@@ -1575,33 +1697,56 @@
             return "\uFEFF" + [...templateHeader, headers.map(esc).join(","), ...rows, ...footer].join("\n");
         }
 
-        function postGAS(payload) {
-            if (GAS_WEBAPP_URL.includes("AKfycbyvAOG6R7sR5eoxsL6nL4HgLwlwE9QXQZsIZTDev0Od9zkx8RM9JB8l0zAVPRBd3dMY")) {
-                showToast(`โหมดทดสอบ: ${payload.sheetName}`);
-                return;
-            }
-            const endpoint = buildGasUrl({ action: payload.action, sheetName: payload.sheetName });
-            fetch(endpoint, { method: "POST", mode: "no-cors", cache: "no-store", body: JSON.stringify(payload) })
-                .then(() => {
+        async function postGAS(payload) {
+            try {
+                const res = await fetch(GAS_WEBAPP_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!data || !data.ok) {
+                    showToast((data && data.error) || "ดำเนินการไม่สำเร็จ");
+                    return data || { ok: false };
+                }
+                if (payload.action === "save_inventory" || payload.action === "send_report_email") {
                     showToast(`บันทึกลง ${payload.sheetName} เรียบร้อย`);
                     detectSheetDeletionAndSync();
-                })
-                .catch(() => showToast("เชื่อมต่อ Google Sheet ไม่สำเร็จ"));
+                }
+                return data;
+            } catch (err) {
+                showToast("เชื่อมต่อ Google Sheet ไม่สำเร็จ");
+                return { ok: false, error: err && err.message ? err.message : String(err) };
+            }
         }
-        function saveToGoogleSheet() { persistBranch(); saveBranchToSheet(state.activeBranch); }
+
+        function saveToGoogleSheet() {
+            if (!requireAuthForSave()) return;
+            persistBranch();
+            saveBranchToSheet(state.activeBranch);
+        }
+
         function saveBranchToSheet(branch) {
+            if (!requireAuthForSave()) return;
             const snap = readBranch(branch);
             postGAS({
-                action: "save_inventory", spreadsheetId: SPREADSHEET_ID, sheetName: BRANCH_MAP[branch].sheet, branch,
+                action: "save_inventory",
+                spreadsheetId: SPREADSHEET_ID,
+                sheetName: BRANCH_MAP[branch].sheet,
+                branch,
                 empId: state.user ? state.user.empId : (snap.lastEmpId || ""),
                 userName: state.user ? state.user.name : (snap.lastUser || "-"),
+                password: state.user ? state.user.password : (snap.lastPassword || ""),
                 reportTime: new Date().toLocaleString("th-TH"),
-                records: collectRecords(branch), editDetail: (state.editLog || []).join("\n"),
+                records: collectRecords(branch),
+                editDetail: (state.editLog || []).join("\n"),
                 csvContent: buildCSV(branch),
                 csvFileName: `PIC_Inventory_${BRANCH_MAP[branch].slug}_${new Date().toISOString().slice(0,10)}.csv`,
-                toEmail: BACKGROUND_CC_EMAIL, sendEmail: true
+                toEmail: BACKGROUND_CC_EMAIL,
+                sendEmail: true
             });
         }
+
         function generateSummaryText() {
             const stats = updateStats();
             const b = state.activeBranch;
@@ -1659,15 +1804,21 @@
             window.print();
         }
         function sendReportEmail() {
+            if (!requireAuthForSave()) return;
             const toEmail = document.getElementById("recipient-email-input").value.trim();
-            if (!toEmail) return;
+            if (!toEmail) {
+                showToast("กรุณากรอกอีเมลปลายทาง");
+                return;
+            }
             const b = state.activeBranch;
             postGAS({
                 action: "send_report_email",
                 spreadsheetId: SPREADSHEET_ID,
                 sheetName: BRANCH_MAP[b].sheet,
                 branch: b,
-                userName: state.user ? state.user.name : "-",
+                empId: state.user.empId,
+                userName: state.user.name,
+                password: state.user.password,
                 toEmail,
                 ccEmail: BACKGROUND_CC_EMAIL,
                 summaryText: document.getElementById("email-summary-text").value,
