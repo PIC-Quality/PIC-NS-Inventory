@@ -130,8 +130,8 @@
     <!-- TOP BAR -->
     <header class="bg-[#153B68] text-white shadow-lg sticky top-0 z-50 no-print">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-2">
-            <div class="flex items-center gap-3">
-                <div class="bg-white/95 p-1 rounded-lg shadow-sm">
+            <div class="flex items-center gap-4">
+                <div class="bg-white/95 p-1.5 rounded-lg shadow-sm shrink-0">
                     <img src="https://drive.google.com/thumbnail?id=1GVkIAsJNk9JGtnwBxDTcbZWGFVdVjU5P&sz=w200"
                          alt="PIC Logo" class="h-10 sm:h-12 w-auto object-contain"
                          onerror="this.src='https://placehold.co/120x120/153B68/ffffff?text=PIC'">
@@ -400,7 +400,6 @@
                     </table>
                 </div>
 
-                <!-- แถบปุ่มนำทางใต้ตารางกลุ่มรายการ: เหลือ 2 ปุ่ม ชิดซ้าย-ชิดขวา + ข้อความกึ่งกลาง -->
                 <div class="col-nav-bar" data-col-nav="inventory-scroll">
                     <button type="button" id="btn-group-prev" onclick="cycleGroupTab(-1)" class="col-nav-btn">
                         <span>← ก่อนหน้า</span>
@@ -469,7 +468,6 @@
                     </table>
                 </div>
 
-                <!-- แถบปุ่มนำทางใต้ตารางสาขา: เหลือ 2 ปุ่ม ชิดซ้าย-ชิดขวา + ข้อความกึ่งกลาง -->
                 <div class="col-nav-bar" data-col-nav="branch-directory-scroll">
                     <button type="button" id="btn-dir-prev" onclick="cycleDirectoryBranch(-1)" class="col-nav-btn">
                         <span>← ก่อนหน้า</span>
@@ -585,38 +583,40 @@
 
     <!-- SUMMARY MODAL -->
     <div id="summary-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden items-center justify-center p-3 sm:p-4 no-print overflow-y-auto">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200 my-auto fade-in">
-            <div class="bg-[#153B68] text-white px-5 py-4 flex justify-between items-center">
-                <h3 class="font-bold text-base sm:text-lg flex items-center gap-2">
-                    <i class="fa-solid fa-file-lines text-sky-300"></i>
-                    <span data-i18n="modal_title">สรุปรายงานผล</span>
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200 my-auto fade-in min-w-0">
+            <div class="bg-[#153B68] text-white px-5 py-4 flex justify-between items-center gap-3">
+                <h3 class="font-bold text-base sm:text-lg flex items-center gap-2 min-w-0">
+                    <i class="fa-solid fa-file-lines text-sky-300 shrink-0"></i>
+                    <span class="truncate" data-i18n="modal_title">สรุปรายงานผล</span>
                 </h3>
-                <button onclick="closeSummaryModal()" class="text-white/80 hover:text-white p-1 rounded-lg">
+                <button onclick="closeSummaryModal()" class="text-white/80 hover:text-white p-1 rounded-lg shrink-0">
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
-            <div class="p-4 sm:p-6 space-y-4">
-                <div class="border-2 border-[#153B68] rounded-xl overflow-hidden bg-white">
-                    <div class="bg-[#153B68] text-white px-4 py-3 flex items-center gap-3">
+            <div class="p-4 sm:p-6 space-y-4 min-w-0">
+                <div class="border-2 border-[#153B68] rounded-xl overflow-hidden bg-white min-w-0">
+                    <div class="bg-[#153B68] text-white px-5 py-3.5 flex items-center gap-4 min-w-0">
                         <img src="https://drive.google.com/thumbnail?id=1GVkIAsJNk9JGtnwBxDTcbZWGFVdVjU5P&sz=w160"
-                             alt="PIC Logo" class="h-10 w-auto bg-white p-1 rounded-md object-contain">
-                        <div>
-                            <div class="font-bold text-sm tracking-wide">PHUKET INTERNATIONAL</div>
-                            <div id="modal-clinic-branch" class="text-xs text-sky-200">ภูเก็ตอินเตอร์เนชั่นแนล คลินิก — สาขาป่าตอง</div>
+                             alt="PIC Logo" class="h-11 w-11 bg-white p-1.5 rounded-md object-contain shrink-0">
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm sm:text-base tracking-wide truncate">PHUKET INTERNATIONAL</div>
+                            <div id="modal-clinic-branch" class="text-xs text-sky-200 mt-0.5 truncate">ภูเก็ตอินเตอร์เนชั่นแนล คลินิก — สาขาป่าตอง</div>
                         </div>
                     </div>
-                    <div class="p-3 bg-[#F0F6FA]/60 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#153B68]/20">
-                        <div class="flex flex-wrap items-center gap-2 flex-1">
+                    <div class="p-3.5 bg-[#F0F6FA]/60 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-[#153B68]/20">
+                        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
                             <span class="font-semibold text-[#153B68] whitespace-nowrap" data-i18n="recipient_label">ปลายทาง:</span>
                             <input type="email" id="recipient-email-input"
                                    placeholder="name@example.com"
-                                   class="flex-1 min-w-[200px] px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#153B68] focus:border-[#153B68] outline-none">
+                                   class="flex-1 min-w-[180px] px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#153B68] focus:border-[#153B68] outline-none">
                             <span class="text-slate-500 whitespace-nowrap" data-i18n="csv_auto_note">(แนบ CSV อัตโนมัติ)</span>
                         </div>
                         <span id="modal-stats-badge" class="font-semibold text-[#153B68] whitespace-nowrap"></span>
                     </div>
-                    <textarea id="email-summary-text" rows="9" class="w-full p-3.5 text-xs sm:text-sm font-mono outline-none bg-white leading-relaxed"></textarea>
+                    <div class="p-3 sm:p-4 bg-slate-50/70">
+                        <textarea id="email-summary-text" rows="9" class="w-full p-3.5 text-xs sm:text-sm font-mono outline-none bg-white border border-slate-200 rounded-lg leading-relaxed break-words"></textarea>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
@@ -649,7 +649,7 @@
                 <tr>
                     <td class="pb-3">
                         <div class="flex items-center justify-between border-b-2 border-[#153B68] pb-3">
-                            <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-4">
                                 <img src="https://drive.google.com/thumbnail?id=1GVkIAsJNk9JGtnwBxDTcbZWGFVdVjU5P&sz=w200" alt="PIC Logo" class="h-12 w-auto object-contain">
                                 <div>
                                     <h1 class="text-lg font-bold text-[#153B68]">PHUKET INTERNATIONAL</h1>
@@ -713,7 +713,6 @@
         const SHEET_META_STORAGE_KEY = "PIC_SHEET_META_SNAPSHOT_V1";
         const USERS_CACHE_TTL_MS = 30000;
 
-        // กำหนดจำนวนรายการต่อหน้า (ถ้าเกินจำนวนนี้จะขึ้นหน้าใหม่)
         const ITEMS_PER_PAGE_BAG = 15;
         const ITEMS_PER_PAGE_BRANCH = 15;
 
@@ -888,61 +887,106 @@
                 .replace(/"/g, "&quot;");
         }
 
+        // ส่วนหัวโลโก้ + ข้อความ เว้นช่องว่างชัดเจน (ใช้กับตารางกรอบเดียว)
         function buildEmailHeaderHtml(branch) {
-    const info = BRANCH_MAP[branch] || BRANCH_MAP["Patong Branch"];
-    const logoUrl = "https://drive.google.com/thumbnail?id=1GVkIAsJNk9JGtnwBxDTcbZWGFVdVjU5P&sz=w200";
-    return `
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:#153B68;border-collapse:collapse;">
-            <tr>
-                <td align="left" valign="middle" width="68" style="width:68px;padding:12px 0 12px 14px;vertical-align:middle;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:8px;border-collapse:collapse;">
-                        <tr>
-                            <td style="padding:4px;line-height:0;">
-                                <img src="${logoUrl}" alt="PIC Logo" width="46" height="46" style="display:block;width:46px;height:46px;object-fit:contain;border:0;">
-                            </td>
-                        </tr>
-                    </table>
-                </td>
-                <td align="left" valign="middle" style="padding:12px 16px 12px 12px;vertical-align:middle;color:#ffffff;font-family:'Prompt',Arial,sans-serif;">
-                    <div style="font-size:16px;font-weight:700;letter-spacing:0.3px;line-height:1.25;margin:0;padding:0;color:#ffffff;">PHUKET INTERNATIONAL</div>
-                    <div style="font-size:12px;color:#bae6fd;margin-top:3px;line-height:1.35;">ภูเก็ตอินเตอร์เนชั่นแนล คลินิก &mdash; ${escapeHtml(info.th)}</div>
-                </td>
-            </tr>
-        </table>
-    `;
-}
-
-        function buildRecordsHtml(recs, branch = state.activeBranch) {
-            const headerHtml = buildEmailHeaderHtml(branch);
-            if (!Array.isArray(recs) || recs.length === 0) {
-                return `${headerHtml}<p style="margin-top:14px;">ไม่มีรายการที่แก้ไขหรือเพิ่มใหม่</p>`;
-            }
-            const rows = recs.map((r, i) => `
-                <tr>
-                    <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">${i + 1}</td>
-                    <td style="padding:6px 8px;border:1px solid #cbd5e1;">${escapeHtml(r.loginDate || "-")}</td>
-                    <td style="padding:6px 8px;border:1px solid #cbd5e1;">[${escapeHtml(r.bag)}] ${escapeHtml(r.itemName)}</td>
-                    <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;font-weight:700;">${escapeHtml(r.amount)}</td>
-                    <td style="padding:6px 8px;border:1px solid #cbd5e1;">${escapeHtml(r.note || "-")}</td>
-                    <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">+${escapeHtml(r.addedCount)} / -${escapeHtml(r.usedCount)}</td>
-                </tr>
-            `).join("");
-            const tableHtml = `
-                <table style="width:100%;border-collapse:collapse;font-size:12px;color:#1e293b;">
-                    <thead>
-                        <tr style="background:#f1f5f9;">
-                            <th style="padding:6px 8px;border:1px solid #cbd5e1;">#</th>
-                            <th style="padding:6px 8px;border:1px solid #cbd5e1;">เวลา</th>
-                            <th style="padding:6px 8px;border:1px solid #cbd5e1;">รายการ</th>
-                            <th style="padding:6px 8px;border:1px solid #cbd5e1;">คงเหลือ</th>
-                            <th style="padding:6px 8px;border:1px solid #cbd5e1;">หมายเหตุ</th>
-                            <th style="padding:6px 8px;border:1px solid #cbd5e1;">เพิ่ม/ใช้</th>
-                        </tr>
-                    </thead>
-                    <tbody>${rows}</tbody>
+            const info = BRANCH_MAP[branch] || BRANCH_MAP["Patong Branch"];
+            const logoUrl = "https://drive.google.com/thumbnail?id=1GVkIAsJNk9JGtnwBxDTcbZWGFVdVjU5P&sz=w200";
+            return `
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:#153B68;border-collapse:collapse;">
+                    <tr>
+                        <td align="left" valign="middle" width="84" style="width:84px;padding:18px 0 18px 20px;vertical-align:middle;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:8px;border-collapse:collapse;">
+                                <tr>
+                                    <td style="padding:6px;line-height:0;">
+                                        <img src="${logoUrl}" alt="PIC Logo" width="52" height="52" style="display:block;width:52px;height:52px;object-fit:contain;border:0;">
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                        <td width="20" style="width:20px;padding:0;font-size:0;line-height:0;">&nbsp;</td>
+                        <td align="left" valign="middle" style="padding:18px 22px 18px 0;vertical-align:middle;color:#ffffff;font-family:'Prompt',Arial,sans-serif;">
+                            <div style="font-size:17px;font-weight:700;letter-spacing:0.4px;line-height:1.35;margin:0;padding:0;color:#ffffff;">PHUKET INTERNATIONAL</div>
+                            <div style="font-size:13px;color:#bae6fd;margin-top:6px;line-height:1.45;">${escapeHtml(info.en)} &mdash; ${escapeHtml(info.th)}</div>
+                        </td>
+                    </tr>
                 </table>
             `;
-            return `${headerHtml}<div style="margin-top:14px;">${tableHtml}</div>`;
+        }
+
+        // กล่องกรอบเดียวครอบทั้งหัว Meta, กล่องข้อความสรุป (เว้นว่างรอบกรอบ) และตารางรายการ
+        function buildEmailCardHtml(branch, summaryText, recs, toEmail = "", ccEmail = "", recorder = "-") {
+            const info = BRANCH_MAP[branch] || BRANCH_MAP["Patong Branch"];
+            const reportTime = new Date().toLocaleString("th-TH");
+            const safeSummary = escapeHtml(summaryText || "");
+
+            const tableSection = (Array.isArray(recs) && recs.length > 0)
+                ? `
+                    <div style="margin-top:16px;overflow-x:auto;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:collapse;font-size:12px;color:#1e293b;font-family:'Prompt',Arial,sans-serif;">
+                            <thead>
+                                <tr style="background:#f1f5f9;">
+                                    <th style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">#</th>
+                                    <th style="padding:7px 8px;border:1px solid #cbd5e1;text-align:left;">เวลา</th>
+                                    <th style="padding:7px 8px;border:1px solid #cbd5e1;text-align:left;">รายการ</th>
+                                    <th style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">คงเหลือ</th>
+                                    <th style="padding:7px 8px;border:1px solid #cbd5e1;text-align:left;">หมายเหตุ</th>
+                                    <th style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">เพิ่ม/ใช้</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${recs.map((r, i) => `
+                                    <tr>
+                                        <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">${i + 1}</td>
+                                        <td style="padding:6px 8px;border:1px solid #cbd5e1;">${escapeHtml(r.loginDate || "-")}</td>
+                                        <td style="padding:6px 8px;border:1px solid #cbd5e1;">[${escapeHtml(r.bag)}] ${escapeHtml(r.itemName)}</td>
+                                        <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;font-weight:700;">${escapeHtml(r.amount)}</td>
+                                        <td style="padding:6px 8px;border:1px solid #cbd5e1;">${escapeHtml(r.note || "-")}</td>
+                                        <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">+${escapeHtml(r.addedCount)} / -${escapeHtml(r.usedCount)}</td>
+                                    </tr>
+                                `).join("")}
+                            </tbody>
+                        </table>
+                    </div>
+                `
+                : `<div style="margin-top:14px;font-size:12px;color:#64748b;font-family:'Prompt',Arial,sans-serif;">ไม่มีรายการที่แก้ไขหรือเพิ่มใหม่</div>`;
+
+            return `
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:780px;width:100%;margin:0 auto;border:2px solid #153B68;border-radius:14px;overflow:hidden;border-collapse:separate;border-spacing:0;background:#ffffff;font-family:'Prompt',Arial,sans-serif;">
+                    <tr>
+                        <td style="padding:0;background:#153B68;">
+                            ${buildEmailHeaderHtml(branch)}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px 18px;background:#f8fafc;border-bottom:1px solid #cbd5e1;font-size:12px;color:#334155;line-height:1.55;">
+                            <strong>ปลายทาง:</strong> ${escapeHtml(toEmail || "-")} &nbsp;|&nbsp;
+                            <strong>CC:</strong> ${escapeHtml(ccEmail || "-")} &nbsp;|&nbsp;
+                            <strong>ผู้บันทึก:</strong> ${escapeHtml(recorder || "-")} &nbsp;|&nbsp;
+                            <strong>เวลา:</strong> ${escapeHtml(reportTime)}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:18px;background:#ffffff;">
+                            <div style="border:1px solid #cbd5e1;border-radius:10px;padding:16px 18px;background:#fcfdfe;font-family:'Consolas','Courier New',monospace;font-size:12.5px;line-height:1.65;color:#0f172a;white-space:pre-wrap;word-break:break-word;">${safeSummary}</div>
+                            ${tableSection}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:right;font-size:11px;color:#64748b;">
+                            PIC Emergency Bag Inventory System &mdash; ${escapeHtml(info.th)}
+                        </td>
+                    </tr>
+                </table>
+            `;
+        }
+
+        function buildRecordsHtml(recs, branch = state.activeBranch) {
+            const snap = readBranch(branch);
+            const recorder = (state.user && branch === state.activeBranch) ? state.user.name : (snap.lastUser || "-");
+            const rawTo = document.getElementById("recipient-email-input")?.value.trim() || BACKGROUND_CC_EMAIL;
+            const { toEmail, ccEmail } = normalizeEmailRecipients(rawTo, BACKGROUND_CC_EMAIL);
+            const summaryText = document.getElementById("email-summary-text")?.value || generateSummaryText();
+            return buildEmailCardHtml(branch, summaryText, recs, toEmail, ccEmail, recorder);
         }
 
         function getTodayKey() {
@@ -950,7 +994,6 @@
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
         }
 
-        // --- PAGINATION HELPERS (กลุ่มรายการ & สาขา) ---
         function getBagPageKey(branch, bagKey) {
             return `${branch}::${bagKey}`;
         }
@@ -1660,7 +1703,6 @@
                     finishLogin();
                     return;
                 }
-                // ตรวจสอบแบบไม่บล็อกนาน: ถ้าไม่พบในแคชให้ลองดึงสด 1 ครั้ง
                 const freshUsers = await fetchRegisteredUsers(true, b);
                 const freshMatch = freshUsers.find(u =>
                     String(u.empId || "").toLowerCase() === empId.toLowerCase() &&
@@ -2174,19 +2216,22 @@
             const rawTo = document.getElementById("recipient-email-input")?.value.trim() || BACKGROUND_CC_EMAIL;
             const { toEmail: toEmailValue, ccEmail: ccEmailValue } = normalizeEmailRecipients(rawTo, BACKGROUND_CC_EMAIL);
             const summaryText = generateSummaryText();
+            const recorder = state.user ? state.user.name : (snap.lastUser || "-");
+            const emailHtml = buildEmailCardHtml(branch, summaryText, changedRecords, toEmailValue, ccEmailValue, recorder);
             const res = await postGAS({
                 action: "save_inventory",
                 spreadsheetId: SPREADSHEET_ID,
                 sheetName: BRANCH_MAP[branch].sheet,
                 branch,
                 empId: state.user ? state.user.empId : (snap.lastEmpId || ""),
-                userName: state.user ? state.user.name : (snap.lastUser || "-"),
+                userName: recorder,
                 password: state.user ? state.user.password : (snap.lastPassword || ""),
                 reportTime: new Date().toLocaleString("th-TH"),
                 records: changedRecords,
                 summaryText,
-                emailHeaderHtml: "",
-                recordsHtml: buildRecordsHtml(changedRecords, branch),
+                emailHtml,
+                emailHeaderHtml: buildEmailHeaderHtml(branch),
+                recordsHtml: emailHtml,
                 editDetail: (state.editLog || []).join("\n"),
                 csvContent: buildCSV(branch, {}, toEmailValue, ccEmailValue),
                 csvFileName: `PIC_Inventory_${BRANCH_MAP[branch].slug}_${new Date().toISOString().slice(0,10)}.csv`,
@@ -2269,28 +2314,30 @@
             const b = state.activeBranch;
             const changedRecs = collectTodayHistoryOrModified(b);
             const summaryText = document.getElementById("email-summary-text").value;
+            const recorder = state.user ? state.user.name : "-";
+            const emailHtml = buildEmailCardHtml(b, summaryText, changedRecs, toEmail, ccEmail, recorder);
             const btn = document.getElementById("btn-send-email");
             isSendingReportEmail = true;
             if (btn) btn.disabled = true;
-           const emailHtml = buildEmailCardHtml(b, summaryText, changedRecs, toEmail, ccEmail, recorder);
-await postGAS({
-    action: "send_report_email",
-    spreadsheetId: SPREADSHEET_ID,
-    sheetName: BRANCH_MAP[b].sheet,
-    branch: b,
-    empId: state.user.empId,
-    userName: recorder,
-    password: state.user.password,
-    toEmail,
-    ccEmail,
-    summaryText,
-    emailHtml,
-    emailHeaderHtml: "",
-    recordsHtml: emailHtml,
-    records: changedRecs,
-    csvContent: buildCSV(b, {}, toEmail, ccEmail),
-    csvFileName: `PIC_Inventory_${BRANCH_MAP[b].slug}_${new Date().toISOString().slice(0,10)}.csv`
-});
+            try {
+                await postGAS({
+                    action: "send_report_email",
+                    spreadsheetId: SPREADSHEET_ID,
+                    sheetName: BRANCH_MAP[b].sheet,
+                    branch: b,
+                    empId: state.user.empId,
+                    userName: recorder,
+                    password: state.user.password,
+                    toEmail,
+                    ccEmail,
+                    summaryText,
+                    emailHtml,
+                    emailHeaderHtml: buildEmailHeaderHtml(b),
+                    recordsHtml: emailHtml,
+                    records: changedRecs,
+                    csvContent: buildCSV(b, {}, toEmail, ccEmail),
+                    csvFileName: `PIC_Inventory_${BRANCH_MAP[b].slug}_${new Date().toISOString().slice(0,10)}.csv`
+                });
             } finally {
                 isSendingReportEmail = false;
                 if (btn) btn.disabled = false;
