@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#153B68">
     <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1GVkIAsJNk9JGtnwBxDTcbZWGFVdVjU5P&sz=w192">
     <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=1GVkIAsJNk9JGtnwBxDTcbZWGFVdVjU5P&sz=w192">
+    <link rel="manifest" href="./manifest.json">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -1272,7 +1273,7 @@
             loadBranch(matched);
             switchAuthTab("login");
             rerenderAllViews();
-            updateClock();
+            updateClock();          
             setInterval(updateClock, 1000);
             fetchRegisteredUsers(false, matched).catch(() => {});
             detectSheetDeletionAndSync().then(deleted => {
@@ -2342,6 +2343,11 @@
                 if (btn) btn.disabled = false;
             }
         }
+        if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
     </script>
 </body>
 </html>
