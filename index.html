@@ -892,20 +892,21 @@
             const info = BRANCH_MAP[branch] || BRANCH_MAP["Patong Branch"];
             const logoUrl = "https://drive.google.com/thumbnail?id=1GVkIAsJNk9JGtnwBxDTcbZWGFVdVjU5P&sz=w200";
             return `
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:#153B68;border-radius:10px;border-collapse:separate;border-spacing:24px 0;mso-table-lspace:0pt;mso-table-rspace:0pt;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:#153B68;border-collapse:collapse;">
                     <tr>
-                        <td align="left" valign="middle" width="76" style="width:76px;padding:16px 0 16px 18px;vertical-align:middle;">
+                        <td align="left" valign="middle" width="76" style="width:76px;padding:14px 0 14px 16px;vertical-align:middle;">
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:8px;border-collapse:collapse;">
                                 <tr>
-                                    <td style="padding:6px;line-height:0;">
-                                        <img src="${logoUrl}" alt="PIC Logo" width="52" height="52" style="display:block;width:52px;height:52px;object-fit:contain;border:0;">
+                                    <td style="padding:5px;line-height:0;">
+                                        <img src="${logoUrl}" alt="PIC Logo" width="48" height="48" style="display:block;width:48px;height:48px;object-fit:contain;border:0;">
                                     </td>
                                 </tr>
                             </table>
                         </td>
-                        <td align="left" valign="middle" style="padding:16px 24px 16px 18px;vertical-align:middle;color:#ffffff;font-family:'Prompt',Arial,sans-serif;">
-                            <div style="font-size:16px;font-weight:700;letter-spacing:0.4px;line-height:1.35;margin:0;padding:0;color:#ffffff;">PHUKET INTERNATIONAL</div>
-                            <div style="font-size:12px;color:#bae6fd;margin-top:6px;line-height:1.45;">ภูเก็ตอินเตอร์เนชั่นแนล คลินิก &nbsp;&mdash;&nbsp; ${escapeHtml(info.th)}</div>
+                        <td width="12" style="width:12px;padding:0;font-size:0;line-height:0;">&nbsp;</td>
+                        <td align="left" valign="middle" style="padding:14px 16px 14px 0;vertical-align:middle;color:#ffffff;font-family:'Prompt',Arial,sans-serif;">
+                            <div style="font-size:16px;font-weight:700;letter-spacing:0.3px;line-height:1.3;margin:0;padding:0;color:#ffffff;">PHUKET INTERNATIONAL</div>
+                            <div style="font-size:12px;color:#bae6fd;margin-top:4px;line-height:1.4;">${escapeHtml(info.en)} &mdash; ${escapeHtml(info.th)}</div>
                         </td>
                     </tr>
                 </table>
@@ -2185,7 +2186,7 @@
                 reportTime: new Date().toLocaleString("th-TH"),
                 records: changedRecords,
                 summaryText,
-                emailHeaderHtml: buildEmailHeaderHtml(branch),
+                emailHeaderHtml: "",
                 recordsHtml: buildRecordsHtml(changedRecords, branch),
                 editDetail: (state.editLog || []).join("\n"),
                 csvContent: buildCSV(branch, {}, toEmailValue, ccEmailValue),
@@ -2284,7 +2285,7 @@
                 toEmail,
                 ccEmail,
                 summaryText,
-                emailHeaderHtml: buildEmailHeaderHtml(b),
+                emailHeaderHtml: "",
                 recordsHtml: buildRecordsHtml(changedRecs, b),
                 records: changedRecs,
                 csvContent: buildCSV(b, {}, toEmail, ccEmail),
