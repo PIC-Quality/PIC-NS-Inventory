@@ -889,29 +889,28 @@
 
         // ส่วนหัวโลโก้ + ข้อความ เว้นช่องว่างชัดเจน (ใช้กับตารางกรอบเดียว)
         function buildEmailHeaderHtml(branch) {
-            const info = BRANCH_MAP[branch] || BRANCH_MAP["Patong Branch"];
-            const logoUrl = "https://drive.google.com/thumbnail?id=1GVkIAsJNk9JGtnwBxDTcbZWGFVdVjU5P&sz=w200";
-            return `
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:#153B68;border-collapse:collapse;">
-                    <tr>
-                        <td align="left" valign="middle" width="84" style="width:84px;padding:18px 0 18px 20px;vertical-align:middle;">
-                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:8px;border-collapse:collapse;">
-                                <tr>
-                                    <td style="padding:6px;line-height:0;">
-                                        <img src="${logoUrl}" alt="PIC Logo" width="52" height="52" style="display:block;width:52px;height:52px;object-fit:contain;border:0;">
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                        <td width="20" style="width:20px;padding:0;font-size:0;line-height:0;">&nbsp;</td>
-                        <td align="left" valign="middle" style="padding:18px 22px 18px 0;vertical-align:middle;color:#ffffff;font-family:'Prompt',Arial,sans-serif;">
-                            <div style="font-size:17px;font-weight:700;letter-spacing:0.4px;line-height:1.35;margin:0;padding:0;color:#ffffff;">PHUKET INTERNATIONAL</div>
-                            <div style="font-size:13px;color:#bae6fd;margin-top:6px;line-height:1.45;">${escapeHtml(info.en)} &mdash; ${escapeHtml(info.th)}</div>
-                        </td>
-                    </tr>
-                </table>
-            `;
-        }
+    const info = BRANCH_MAP[branch] || BRANCH_MAP["Patong Branch"];
+    const logoUrl = "https://drive.google.com/thumbnail?id=1GVkIAsJNk9JGtnwBxDTcbZWGFVdVjU5P&sz=w200";
+    return `
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#153B68;border-collapse:collapse;">
+            <tr>
+                <td align="left" valign="middle" width="56" style="width:56px;padding:10px 0 10px 14px;vertical-align:middle;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:8px;border-collapse:collapse;">
+                        <tr>
+                            <td style="padding:3px;line-height:0;">
+                                <img src="${logoUrl}" alt="PIC Logo" width="44" height="44" style="display:block;width:44px;height:44px;object-fit:contain;border:0;">
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td align="left" valign="middle" style="padding:10px 16px 10px 8px;vertical-align:middle;color:#ffffff;font-family:'Prompt',Arial,sans-serif;">
+                    <div style="font-size:16px;font-weight:700;letter-spacing:0.2px;line-height:1.2;margin:0;color:#ffffff;">PHUKET INTERNATIONAL</div>
+                    <div style="font-size:12px;color:#dbeafe;margin-top:2px;line-height:1.3;">${escapeHtml(branch)} &mdash; ${escapeHtml(info.th)}</div>
+                </td>
+            </tr>
+        </table>
+    `;
+}
 
         // กล่องกรอบเดียวครอบทั้งหัว Meta, กล่องข้อความสรุป (เว้นว่างรอบกรอบ) และตารางรายการ
         function buildEmailCardHtml(branch, summaryText, recs, toEmail = "", ccEmail = "", recorder = "-") {
