@@ -889,29 +889,28 @@
         }
 
         function buildEmailHeaderHtml(branch) {
-            const info = BRANCH_MAP[branch] || BRANCH_MAP["Patong Branch"];
-            const logoUrl = "https://drive.google.com/thumbnail?id=1GVkIAsJNk9JGtnwBxDTcbZWGFVdVjU5P&sz=w200";
-            return `
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:#153B68;border-collapse:collapse;">
-                    <tr>
-                        <td align="left" valign="middle" width="76" style="width:76px;padding:14px 0 14px 16px;vertical-align:middle;">
-                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:8px;border-collapse:collapse;">
-                                <tr>
-                                    <td style="padding:5px;line-height:0;">
-                                        <img src="${logoUrl}" alt="PIC Logo" width="48" height="48" style="display:block;width:48px;height:48px;object-fit:contain;border:0;">
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                        <td width="12" style="width:12px;padding:0;font-size:0;line-height:0;">&nbsp;</td>
-                        <td align="left" valign="middle" style="padding:14px 16px 14px 0;vertical-align:middle;color:#ffffff;font-family:'Prompt',Arial,sans-serif;">
-                            <div style="font-size:16px;font-weight:700;letter-spacing:0.3px;line-height:1.3;margin:0;padding:0;color:#ffffff;">PHUKET INTERNATIONAL</div>
-                            <div style="font-size:12px;color:#bae6fd;margin-top:4px;line-height:1.4;">${escapeHtml(info.en)} &mdash; ${escapeHtml(info.th)}</div>
-                        </td>
-                    </tr>
-                </table>
-            `;
-        }
+    const info = BRANCH_MAP[branch] || BRANCH_MAP["Patong Branch"];
+    const logoUrl = "https://drive.google.com/thumbnail?id=1GVkIAsJNk9JGtnwBxDTcbZWGFVdVjU5P&sz=w200";
+    return `
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:#153B68;border-collapse:collapse;">
+            <tr>
+                <td align="left" valign="middle" width="68" style="width:68px;padding:12px 0 12px 14px;vertical-align:middle;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:8px;border-collapse:collapse;">
+                        <tr>
+                            <td style="padding:4px;line-height:0;">
+                                <img src="${logoUrl}" alt="PIC Logo" width="46" height="46" style="display:block;width:46px;height:46px;object-fit:contain;border:0;">
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td align="left" valign="middle" style="padding:12px 16px 12px 12px;vertical-align:middle;color:#ffffff;font-family:'Prompt',Arial,sans-serif;">
+                    <div style="font-size:16px;font-weight:700;letter-spacing:0.3px;line-height:1.25;margin:0;padding:0;color:#ffffff;">PHUKET INTERNATIONAL</div>
+                    <div style="font-size:12px;color:#bae6fd;margin-top:3px;line-height:1.35;">ภูเก็ตอินเตอร์เนชั่นแนล คลินิก &mdash; ${escapeHtml(info.th)}</div>
+                </td>
+            </tr>
+        </table>
+    `;
+}
 
         function buildRecordsHtml(recs, branch = state.activeBranch) {
             const headerHtml = buildEmailHeaderHtml(branch);
@@ -2273,24 +2272,25 @@
             const btn = document.getElementById("btn-send-email");
             isSendingReportEmail = true;
             if (btn) btn.disabled = true;
-            try {
-                await postGAS({
-                    action: "send_report_email",
-                spreadsheetId: SPREADSHEET_ID,
-                sheetName: BRANCH_MAP[b].sheet,
-                branch: b,
-                empId: state.user.empId,
-                userName: state.user.name,
-                password: state.user.password,
-                toEmail,
-                ccEmail,
-                summaryText,
-                emailHeaderHtml: "",
-                recordsHtml: buildRecordsHtml(changedRecs, b),
-                records: changedRecs,
-                csvContent: buildCSV(b, {}, toEmail, ccEmail),
-                csvFileName: `PIC_Inventory_${BRANCH_MAP[b].slug}_${new Date().toISOString().slice(0,10)}.csv`
-                });
+           const emailHtml = buildEmailCardHtml(b, summaryText, changedRecs, toEmail, ccEmail, recorder);
+await postGAS({
+    action: "send_report_email",
+    spreadsheetId: SPREADSHEET_ID,
+    sheetName: BRANCH_MAP[b].sheet,
+    branch: b,
+    empId: state.user.empId,
+    userName: recorder,
+    password: state.user.password,
+    toEmail,
+    ccEmail,
+    summaryText,
+    emailHtml,
+    emailHeaderHtml: "",
+    recordsHtml: emailHtml,
+    records: changedRecs,
+    csvContent: buildCSV(b, {}, toEmail, ccEmail),
+    csvFileName: `PIC_Inventory_${BRANCH_MAP[b].slug}_${new Date().toISOString().slice(0,10)}.csv`
+});
             } finally {
                 isSendingReportEmail = false;
                 if (btn) btn.disabled = false;
